@@ -1,0 +1,18 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery: # Cho phép gateway tự động định tuyến theo tên service đã đăng ký trong consul.
+            locator:
+              enabled: true
+              lower-case-service-id: true
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret-key: ${JWT_SECRET}

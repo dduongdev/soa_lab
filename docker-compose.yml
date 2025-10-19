@@ -1,0 +1,70 @@
+services:
+  mysql:
+    image: "mysql:8.0"
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+    volumes: 
+      - mysql-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  consul: 
+    image: "consul:1.13"
+    ports:
+      - "8500:8500"
+    command: "agent -server -bootstrap-expect=1 -ui -client=0.0.0.0"
+
+  user-service:
+    build:
+      context: ./user-service
+    deploy:
+      replicas: 1
+    environment:
+      - SERVER_PORT=8081
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/users_db?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_CLOUD_CONSUL_HOST=consul
+    depends_on:
+      - mysql
+      - consul
+
+  auth-service:
+    build:
+      context: ./auth-service
+    deploy:
+      replicas: 1
+    environment:
+      - SERVER_PORT=8082
+      - SPRING_CLOUD_CONSUL_HOST=consul
+      - JWT_SECRET=${JWT_SECRET_KEY}
+    depends_on:
+      - consul
+
+  product-service:
+    build:
+      context: ./product-service
+    deploy: 
+      replicas: 1
+    environment:
+      - SERVER_PORT=8083
+      - SPRING_CLOUD_CONSUL_HOST=consul
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/products_db?useSSL=false&allowPublicKeyRetrieval=true
+      - JWT_SECRET=${JWT_SECRET_KEY}
+    depends_on:
+      - mysql
+      - consul
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    ports:
+      - "8080:8080" 
+    environment:
+      - SERVER_PORT=8080
+      - SPRING_CLOUD_CONSUL_HOST=consul
+      - JWT_SECRET=${JWT_SECRET_KEY}
+    depends_on:
+      - consul
+
+volumes:
+  mysql-data:

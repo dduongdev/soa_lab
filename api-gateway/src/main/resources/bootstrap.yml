@@ -1,0 +1,16 @@
+# Spring Cloud yêu cầu các cấu hình cần thiết để khởi tạo Application Context. Nhưng để lấy được các cấu hình đó, ứng dụng lại cần trước một số cấu hình khác, ví dụ như địa chỉ của consul.
+# Để giải quyết vấn đề này, Spring Cloud đưa ra giải pháp là "một giai đoạn khởi động sớm", gọi là Bootstrap Context, nó sẽ load trước vài cấu hình cần thiết trước khi khởi tạo ApplicationContext.
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    consul:
+      host: localhost
+      port: 8500
+      discovery:
+        enabled: true
+        instance-id: ${spring.application.name}:${random.value}
+        health-check-path: /actuator/health
+        health-check-interval: 15s
+        deregister-critical-service-after: 1m
