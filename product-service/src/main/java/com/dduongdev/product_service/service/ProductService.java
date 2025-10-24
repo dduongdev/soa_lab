@@ -10,6 +10,7 @@ import com.dduongdev.product_service.entity.Product;
 public interface ProductService {
     List<Product> getAll();
     Optional<Product> getById(Long id);
+    List<Product> getByIds(List<Long> ids);
     Product create(CreateProductRequestDTO productDTO); 
     Optional<Product> update(Long id, UpdateProductRequestDTO productDTO);
     boolean delete(Long id);

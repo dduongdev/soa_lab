@@ -1,6 +1,6 @@
 package com.dduongdev.user_service.entity;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -32,7 +32,7 @@ public class User {
 	@Column(nullable = false)
 	private UserRole role = UserRole.CUSTOMER;
 
-	private LocalDate createdAt = LocalDate.now();
+	private LocalDateTime createdAt = LocalDateTime.now();
 
 	public User(String username, String password) {
 		this.username = username;
@@ -63,11 +63,11 @@ public class User {
 		this.password = password;
 	}
 
-	public LocalDate getCreatedAt() {
+	public LocalDateTime getCreatedAt() {
 		return createdAt;
 	}
 
-	public void setCreatedAt(LocalDate createdAt) {
+	public void setCreatedAt(LocalDateTime createdAt) {
 		this.createdAt = createdAt;
 	}
 

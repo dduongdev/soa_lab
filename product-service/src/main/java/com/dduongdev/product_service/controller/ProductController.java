@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -26,6 +27,14 @@ public class ProductController {
     public ResponseEntity<List<ProductResponseDTO>> getAllProducts() {
         List<Product> products = productService.getAll();
         List<ProductResponseDTO> productDTOs = products.stream()
+                .map(ProductMapper::toProductResponseDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(productDTOs);
+    }
+
+    @GetMapping(value = "/batch")
+    public ResponseEntity<List<ProductResponseDTO>> getProductsByIds(@RequestParam List<Long> ids) {
+        List<ProductResponseDTO> productDTOs = productService.getByIds(ids).stream()
                 .map(ProductMapper::toProductResponseDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(productDTOs);

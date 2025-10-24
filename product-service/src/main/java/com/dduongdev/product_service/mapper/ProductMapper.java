@@ -30,7 +30,6 @@ public class ProductMapper {
         return product;
     }
 
-    // Phương thức này cập nhật một entity đã có từ DTO
     public static void updateProductFromDTO(Product product, UpdateProductRequestDTO dto) {
         product.setName(dto.name());
         product.setDescription(dto.description());

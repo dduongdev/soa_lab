@@ -1,5 +1,6 @@
 package com.dduongdev.user_service.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -36,5 +37,13 @@ public class UserService {
 
 	public Optional<User> findByUsername(String username) {
 		return userRepository.findByUsername(username);
+	}
+
+	public Optional<User> findById(Long id) {
+		return userRepository.findById(id);
+	}
+
+	public List<User> findByIds(List<Long> ids) {
+		return userRepository.findAllById(ids);
 	}
 }

@@ -79,4 +79,9 @@ public class ProductServiceImpl implements ProductService {
             return false;
         }
     }
+
+    @Override
+    public List<Product> getByIds(List<Long> ids) {
+        return productRepository.findAllById(ids);
+    }
 }
