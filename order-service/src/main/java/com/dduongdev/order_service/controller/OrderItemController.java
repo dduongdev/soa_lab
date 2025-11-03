@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -20,9 +19,13 @@ public class OrderItemController {
     private final OrderItemService orderItemService;
 
     @GetMapping
-    public ResponseEntity<List<OrderItem>> getAllOrderItems() {
-        List<OrderItem> items = orderItemService.getAllOrderItems();
-        return ResponseEntity.ok(items);
+    public ResponseEntity<?> getOrderItemsByOrderId(@RequestParam Long orderId) {
+        try {
+            List<OrderItem> items = orderItemService.getOrderItemsByOrderId(orderId);
+            return ResponseEntity.ok(items);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
     }
 
     @GetMapping("/{id}")

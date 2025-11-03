@@ -16,6 +16,7 @@ public class GatewayConfig {
 				.route("auth-service-route", r -> r.path("/api/auth/**") 
 						.uri("lb://auth-service"))
 				.route("product-service-route", r -> r.path("/api/products/**") 
-						.uri("lb://product-service")).build();
+						.uri("lb://product-service"))
+				.route("order-service-route", r -> r.path("/api/orders/**", "/api/order_items/**").uri("lb://order-service")).build();
 	}
 }

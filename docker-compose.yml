@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   mysql:
     image: "mysql:8.0"
@@ -8,51 +10,64 @@ services:
     volumes: 
       - mysql-data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   consul: 
     image: "consul:1.13"
     ports:
       - "8500:8500"
     command: "agent -server -bootstrap-expect=1 -ui -client=0.0.0.0"
+    healthcheck: 
+      test: ["CMD", "consul", "members"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   user-service:
     build:
       context: ./user-service
-    deploy:
-      replicas: 1
     environment:
       - SERVER_PORT=8081
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/users_db?useSSL=false&allowPublicKeyRetrieval=true
       - SPRING_CLOUD_CONSUL_HOST=consul
     depends_on:
-      - mysql
-      - consul
+      mysql: 
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+
 
   auth-service:
     build:
       context: ./auth-service
-    deploy:
-      replicas: 1
     environment:
       - SERVER_PORT=8082
       - SPRING_CLOUD_CONSUL_HOST=consul
       - JWT_SECRET=${JWT_SECRET_KEY}
     depends_on:
-      - consul
+      consul: 
+        condition: service_healthy
+
 
   product-service:
     build:
       context: ./product-service
-    deploy: 
-      replicas: 1
     environment:
       - SERVER_PORT=8083
       - SPRING_CLOUD_CONSUL_HOST=consul
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/products_db?useSSL=false&allowPublicKeyRetrieval=true
       - JWT_SECRET=${JWT_SECRET_KEY}
     depends_on:
-      - mysql
-      - consul
+      mysql: 
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+
 
   api-gateway:
     build:
@@ -64,21 +79,24 @@ services:
       - SPRING_CLOUD_CONSUL_HOST=consul
       - JWT_SECRET=${JWT_SECRET_KEY}
     depends_on:
-      - consul
+      consul: 
+        condition: service_healthy
+
 
   order-service:
     build:
       context: ./order-service
-    deploy:
-      replicas: 1
     environment:
       - SERVER_PORT=8084
       - SPRING_CLOUD_CONSUL_HOST=consul
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/products_db?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/orders_db?useSSL=false&allowPublicKeyRetrieval=true
       - JWT_SECRET=${JWT_SECRET_KEY}
     depends_on:
-      - mysql
-      - consul
+      mysql: 
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+
 
 volumes:
   mysql-data:
