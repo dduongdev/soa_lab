@@ -63,4 +63,25 @@ public class ProductController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @PostMapping("/{id}/reduce-stock")
+    public ResponseEntity<Void> reduceStock(@PathVariable Long id, @RequestParam Integer quantityToReduce) {
+        try {
+            productService.reduceStock(id, quantityToReduce);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build(); 
+        }
+    }
+
+    @PostMapping("/{id}/increase-stock")
+    public ResponseEntity<Void> increase(@PathVariable Long id, @RequestParam Integer quantityToIncrease) {
+        try {
+            productService.increaseStock(id, quantityToIncrease);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
 }

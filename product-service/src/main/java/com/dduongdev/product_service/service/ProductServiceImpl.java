@@ -5,6 +5,8 @@ import com.dduongdev.product_service.dto.UpdateProductRequestDTO;
 import com.dduongdev.product_service.entity.Product;
 import com.dduongdev.product_service.mapper.ProductMapper;
 import com.dduongdev.product_service.repository.ProductRepository;
+
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -78,5 +80,27 @@ public class ProductServiceImpl implements ProductService {
             log.warn("Delete failed: Product with id {} not found.", id);
             return false;
         }
+    }
+
+    @Transactional
+    public void reduceStock(Long productId, Integer quantityToReduce) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm với ID: " + productId));
+
+        if (product.getQuantity() < quantityToReduce) {
+            throw new IllegalArgumentException("Không đủ hàng tồn kho cho sản phẩm: " + product.getName());
+        }
+
+        product.setQuantity(product.getQuantity() - quantityToReduce);
+        productRepository.save(product);
+    }
+
+    @Override
+    public void increaseStock(Long id, Integer quantityToIncrease) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm với ID: " + id));
+
+        product.setQuantity(product.getQuantity() + quantityToIncrease);
+        productRepository.save(product);
     }
 }

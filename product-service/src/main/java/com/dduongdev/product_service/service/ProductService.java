@@ -13,4 +13,6 @@ public interface ProductService {
     Product create(CreateProductRequestDTO productDTO); 
     Optional<Product> update(Long id, UpdateProductRequestDTO productDTO);
     boolean delete(Long id);
+    void reduceStock(Long id, Integer quantityToReduce);
+    void increaseStock(Long id, Integer quantityToIncrease);
 }

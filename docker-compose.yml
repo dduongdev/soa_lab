@@ -66,5 +66,19 @@ services:
     depends_on:
       - consul
 
+  order-service:
+    build:
+      context: ./order-service
+    deploy:
+      replicas: 1
+    environment:
+      - SERVER_PORT=8084
+      - SPRING_CLOUD_CONSUL_HOST=consul
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/products_db?useSSL=false&allowPublicKeyRetrieval=true
+      - JWT_SECRET=${JWT_SECRET_KEY}
+    depends_on:
+      - mysql
+      - consul
+
 volumes:
   mysql-data:
