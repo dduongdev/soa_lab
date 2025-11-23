@@ -6,6 +6,8 @@ CREATE DATABASE IF NOT EXISTS products_db;
 
 CREATE DATABASE IF NOT EXISTS orders_db;
 
+CREATE DATABASE IF NOT EXISTS reports_db;
+
 -- (Optional but Recommended) Tạo người dùng riêng cho mỗi service
 -- Tạo user cho user-service và cấp quyền trên users_db
 CREATE USER 'user_service_user'@'%' IDENTIFIED BY 'root'; -- Đổi 'password' thành một mật khẩu an toàn

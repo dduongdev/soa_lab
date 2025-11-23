@@ -97,6 +97,20 @@ services:
       consul:
         condition: service_healthy
 
+  report-service:
+    build:
+      context: ./report-service
+    environment:
+      - SERVER_PORT=8085
+      - SPRING_CLOUD_CONSUL_HOST=consul
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/reports_db?useSSL=false&allowPublicKeyRetrieval=true
+      - JWT_SECRET=${JWT_SECRET_KEY}
+    depends_on:
+      mysql: 
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+
 
 volumes:
   mysql-data:
