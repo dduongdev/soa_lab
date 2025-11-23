@@ -12,7 +12,7 @@ RUN mvn clean package -DskipTests
 
 # Giai đoạn 2: Tạo image cuối cùng
 # SỬ DỤNG NỀN TẢNG JDK 21 TƯƠNG ỨNG
-FROM openjdk:21-jdk-slim
+FROM eclipse-temurin:21-jdk-jammy
 
 WORKDIR /app
 
